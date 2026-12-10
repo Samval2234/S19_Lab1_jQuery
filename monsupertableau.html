@@ -2,19 +2,11 @@
 <html>
 
 <head>
-    <style type="text/css">
-        table {
-            border-collapse: collapse;
-        }
-
-        tr:hover td {
-            background: #ccc;
-        }
-
-        tr {
-            cursor: pointer;
-        }
-    </style>
+    <meta charset="utf-8" />
+    <!-- jQuery doit être chargé AVANT DataTables (DataTables dépend de jQuery) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css">
 </head>
 
 
@@ -504,9 +496,10 @@
         </tfoot>
     </table>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" ></script>
     <script>
-        /*
+        /* ===== Ancien code (JavaScript puis jQuery), gardé comme référence =====
+
+        /-*
         let clickElements = [];
         let elements = document.getElementsByTagName("tr");
         let selectionText = document.getElementById("selection");
@@ -556,7 +549,7 @@
                 element.style.fontWeight = fontWeight;
             }
         }
-*/
+*-/
     function refreshSelectionText(count){
         if(count > 1)
             $("#selection").text(count + " éléments sélectionnés");
@@ -597,6 +590,36 @@
         changeStyle(this, null, null, "");       
     });     
 
+    
+        ===== Fin de l'ancien code ===== */
+
+        // Notre fonction qui affiche le nombre de lignes sélectionnées
+        function refreshSelectionText(count) {
+            if (count > 1)
+                $("#selection").text(count + " éléments sélectionnés");
+            else
+                $("#selection").text(count + " élément sélectionné");
+        }
+
+        // Active le plugin DataTables (tri, recherche, pagination) + textes en français (i18n)
+        let table = $('table').DataTable({
+            "language": {
+                "lengthMenu": "Affichage de _MENU_ enregistrements par page",
+                "zeroRecords": "Rien trouvé… Désolé! ",
+                "info": "Affichage de la page _PAGE_ de _PAGES_",
+                "infoEmpty": "Aucun enregistrement disponible ",
+                "infoFiltered": "(filtré à partir d’un maximum de _MAX_ enregistrement)",
+                "search": "Recherche: "
+            }
+        });
+
+        // on() avec 3 paramètres = délégation d'événement :
+        // l'événement est posé UNE fois sur le tbody, et jQuery vérifie si l'élément cliqué est un tr.
+        // Ça marche aussi pour les lignes que DataTables crée en changeant de page / en triant.
+        $('table tbody').on('click', 'tr', function () {
+            $(this).toggleClass('selected');
+            refreshSelectionText(table.rows('.selected').data().length);
+        });
     </script>
 
 
